@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - WayTogether{% endblock %}
+
+{% block content %}
+<div style="display: flex; flex-direction: column; gap: 28px;">
+
+  <!-- Hero Header -->
+  <div class="stitch-card" style="background: linear-gradient(135deg, var(--stitch-primary), var(--stitch-secondary)); color: white; border: none; box-shadow: var(--stitch-shadow-md), var(--stitch-glow);">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <h1 style="font-size: 1.75rem; font-weight: 700;">Welcome back, {{ user.first_name|default:user.username }}!</h1>
+        <p style="opacity: 0.9; margin-top: 4px;">
+          Active Organization: <strong>{{ user.active_organization.name }}</strong> ({{ user.active_organization.code }})
+        </p>
+      </div>
+      <div>
+        {% if user.is_verified %}
+        <span class="stitch-badge" style="background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; font-size: 0.9rem;">
+          <i class="fa-solid fa-shield-check"></i> Identity Verified
+        </span>
+        {% else %}
+        <a href="{% url 'verification:submit' %}" class="stitch-btn" style="background: var(--stitch-warning); color: #000;">
+          <i class="fa-solid fa-id-card"></i> Verify Membership Now
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Stat Cards Grid -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px;">
+    <div class="stitch-card">
+      <div style="color: var(--stitch-text-secondary); font-size: 0.85rem; font-weight: 600;">MY ROUTES</div>
+      <div style="font-size: 2rem; font-weight: 800; color: var(--stitch-primary); margin-top: 4px;">{{ user_routes_count }}</div>
+    </div>
+    
+    <div class="stitch-card">
+      <div style="color: var(--stitch-text-secondary); font-size: 0.85rem; font-weight: 600;">COMPATIBLE MATCHES</div>
+      <div style="font-size: 2rem; font-weight: 800; color: var(--stitch-success); margin-top: 4px;">{{ processed_matches|length }}</div>
+    </div>
+
+    <div class="stitch-card">
+      <div style="color: var(--stitch-text-secondary); font-size: 0.85rem; font-weight: 600;">PENDING REQUESTS</div>
+      <div style="font-size: 2rem; font-weight: 800; color: var(--stitch-warning); margin-top: 4px;">{{ pending_connections_count }}</div>
+    </div>
+
+    <div class="stitch-card">
+      <div style="color: var(--stitch-text-secondary); font-size: 0.85rem; font-weight: 600;">ACTIVE COMMUTES</div>
+      <div style="font-size: 2rem; font-weight: 800; color: var(--stitch-on-primary-container); margin-top: 4px;">{{ active_commutes.count }}</div>
+    </div>
+  </div>
+
+  <!-- Active Commute Quick Monitor -->
+  {% if active_commutes.exists %}
+  <div class="stitch-card" style="border-left: 6px solid var(--stitch-primary);">
+    <div class="stitch-card-header">
+      <div class="stitch-card-title"><i class="fa-solid fa-car-side" style="color: var(--stitch-primary);"></i> Active Commute Live Status</div>
+      <span class="stitch-badge stitch-badge-verified">Live Tracking</span>
+    </div>
+    {% for commute in active_commutes %}
+    <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 0;">
+      <div>
+        <div style="font-weight: 700; font-size: 1.05rem;">
+          Pickup Point: {{ commute.public_pickup_name }}
+        </div>
+        <div style="font-size: 0.85rem; color: var(--stitch-text-secondary); margin-top: 2px;">
+          Driver: {{ commute.driver.username }} • Passenger: {{ commute.passenger.username }}
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <a href="{% url 'commutes:detail' commute.id %}" class="stitch-btn stitch-btn-primary">View Trip Live</a>
+        <a href="{% url 'safety:center' %}" class="stitch-btn stitch-btn-danger"><i class="fa-solid fa-triangle-exclamation"></i> SOS</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Top Commute Matches Section -->
+  <div class="stitch-card">
+    <div class="stitch-card-header">
+      <div class="stitch-card-title"><i class="fa-solid fa-route"></i> Top Compatible Organization Matches</div>
+      <a href="{% url 'matching:matches' %}" style="color: var(--stitch-primary); text-decoration: none; font-weight: 600; font-size: 0.9rem;">View All Matches →</a>
+    </div>
+
+    {% if processed_matches %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+      {% for item in processed_matches %}
+      <div class="stitch-card" style="background: var(--stitch-surface-variant); border: 1px solid var(--stitch-border);">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+          <div>
+            <div style="font-weight: 700; font-size: 1.05rem;">{{ item.counterpart.get_full_name|default:item.counterpart.username }}</div>
+            <div style="font-size: 0.8rem; color: var(--stitch-text-secondary);">
+              Mode: {{ item.counterpart_route.get_travel_mode_display }}
+            </div>
+            {% if item.counterpart_route.willing_to_split_costs %}
+            <div style="margin-top: 4px;">
+              <span class="stitch-badge" style="background: var(--stitch-success-bg); color: var(--stitch-success); padding: 4px 8px; font-size: 0.7rem;">
+                <i class="fa-solid fa-hand-holding-dollar"></i> Willing to Split Costs
+              </span>
+            </div>
+            {% endif %}
+          </div>
+          <div style="text-align: right;">
+            <div style="font-size: 1.4rem; font-weight: 800; color: var(--stitch-success);">{{ item.match.total_score }}%</div>
+            <div style="font-size: 0.75rem; color: var(--stitch-text-muted);">Match Score</div>
+          </div>
+        </div>
+
+        <!-- Score Breakdown Bar -->
+        <div class="stitch-progress-bar" style="margin: 12px 0 16px;">
+          <div class="stitch-progress-fill" style="width: {{ item.match.total_score }}%;"></div>
+        </div>
+
+        <div style="font-size: 0.8rem; display: flex; justify-content: space-between; color: var(--stitch-text-secondary); margin-bottom: 16px;">
+          <span>Dest: {{ item.match.dest_score }}%</span>
+          <span>Route: {{ item.match.origin_score }}%</span>
+          <span>Time: {{ item.match.time_score }}%</span>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--stitch-border); padding-top: 12px;">
+          <span style="font-size: 0.8rem; color: var(--stitch-text-secondary);">
+            <i class="fa-solid fa-clock"></i> {{ item.counterpart_route.departure_window_start|time:"H:i" }} - {{ item.counterpart_route.departure_window_end|time:"H:i" }}
+          </span>
+
+          {% if item.connection %}
+            <span style="background-color: var(--stitch-warning); color: #000; padding: 6px 14px; font-size: 0.82rem; font-weight: 600; border-radius: var(--stitch-radius-pill); display: inline-flex; align-items: center; gap: 6px;">
+              <i class="fa-solid fa-clock-rotate-left"></i> Request sent
+            </span>
+          {% else %}
+            <form action="{% url 'connections:send' item.counterpart.id %}" method="post">
+              {% csrf_token %}
+              <input type="hidden" name="match_id" value="{{ item.match.id }}">
+              <button type="submit" class="stitch-btn stitch-btn-primary" style="padding: 6px 14px; font-size: 0.82rem;">
+                Connect <i class="fa-solid fa-user-plus"></i>
+              </button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 40px; color: var(--stitch-text-secondary);">
+      <i class="fa-solid fa-route" style="font-size: 2.5rem; color: var(--stitch-text-muted); margin-bottom: 12px;"></i>
+      <p style="font-weight: 600;">No route matches calculated yet.</p>
+      <p style="font-size: 0.85rem; margin-top: 4px;">Create your regular commute route to start finding organization commuters going your way!</p>
+      <a href="{% url 'routes:create' %}" class="stitch-btn stitch-btn-primary" style="margin-top: 16px;">
+        <i class="fa-solid fa-plus"></i> Create Route
+      </a>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

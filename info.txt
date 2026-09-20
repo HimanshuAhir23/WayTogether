@@ -1,0 +1,66 @@
+=========================================================
+WAYTOGETHER: COMPLETE USER WORKFLOW & MATCHING GUIDE
+=========================================================
+This document explains the end-to-end journey of a student (candidate) 
+using the WayTogether platform at Medi-Caps University.
+
+---------------------------------------------------------
+PHASE 1: REGISTRATION & VERIFICATION
+---------------------------------------------------------
+1. Sign Up: A new student visits the Registration page and enters their details. 
+   Crucially, they MUST use their official university email (e.g., en23it301053@medicaps.ac.in).
+2. Domain Detection: The system's security layer automatically scans the email 
+   domain ("@medicaps.ac.in") and locks the user exclusively into the 
+   "Medi-Caps University" organization network.
+3. Trust & Safety: They cannot see routes from other organizations. For this 
+   demo environment, their email is automatically marked as "Verified" allowing 
+   them instant access to the platform.
+
+---------------------------------------------------------
+PHASE 2: DEFINING THE COMMUTE
+---------------------------------------------------------
+1. Dashboard: After logging in, the student lands on the Dashboard.
+2. Route Creation: They click "Create Route".
+3. Role Selection: They define themselves as a "Passenger" (Rider) or a "Driver".
+4. Map Pins: Using the interactive map (defaulted to Indore), they click to set 
+   their Origin (e.g., Bhawarkua Square) and Destination (e.g., Medi-Caps Campus).
+5. Time Window: They specify when they leave home (e.g., 08:10 to 08:35).
+
+---------------------------------------------------------
+PHASE 3: HOW OTHERS APPROACH THEM (THE MATCHING ENGINE)
+---------------------------------------------------------
+Once the route is saved, how do they find each other?
+1. The Algorithm: The WayTogether Matching Engine instantly scans all other routes 
+   in the Medi-Caps network. It calculates a "Match Score" out of 100% based on:
+     - Destination Proximity (40%)
+     - Origin/Route Overlap (35%)
+     - Time Window Overlap (25%)
+2. The Matches Tab: If the student is a Rider, they click on the "Matches" tab. 
+   They will see a ranked list of Drivers who have highly overlapping routes 
+   (e.g., Alice who is driving from Bhawarkua at 08:00).
+3. The Approach: The Rider clicks "Connect" on the Driver's profile. They send 
+   a Connection Request with a short note: "Hi! I see you are driving past Bhawarkua, 
+   do you have a spare seat?"
+
+---------------------------------------------------------
+PHASE 4: CHAT & COMMUTE COORDINATION
+---------------------------------------------------------
+1. Mutual Consent: The Driver receives a notification. If they accept the request, 
+   a secure "Connection" is formed.
+2. Unlocking Chat: Accepting the request permanently unlocks a Private Chat room 
+   between the two students. (Note: Users CANNOT message each other unless a 
+   connection request is mutually accepted, preventing spam).
+3. Coordination: They use the chat to agree on a specific public pickup point 
+   (e.g., "Meet me at the Rajiv Gandhi bus stop at 8:15").
+
+---------------------------------------------------------
+PHASE 5: THE ACTIVE TRIP & SAFETY
+---------------------------------------------------------
+1. Start Trip: On the morning of the commute, the Driver triggers an "Active Commute". 
+2. Tracking & SOS: The trip appears on both users' screens. For safety, a highly 
+   visible SOS Panic Button is displayed. If clicked, it instantly alerts 
+   Medi-Caps Org Admins and the user's Trusted Contacts.
+3. Ratings: Once the trip finishes, both users rate each other on Punctuality 
+   and Behavior to maintain a high-quality community.
+
+=========================================================

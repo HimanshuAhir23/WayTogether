@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}Commute Trip Monitor - WayTogether{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px;">
+
+  <!-- Header Card with Emergency SOS Panic Button -->
+  <div class="stitch-card" style="display: flex; justify-content: space-between; align-items: center; border-left: 6px solid var(--stitch-primary);">
+    <div>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <h2 style="font-size: 1.4rem; font-weight: 700;">Commute #{{ commute.id }} Live Status</h2>
+        <span class="stitch-badge {% if commute.status == 'active' %}stitch-badge-active{% else %}stitch-badge-org{% endif %}" style="font-size: 0.85rem;">
+          {{ commute.get_status_display }}
+        </span>
+      </div>
+      <div style="color: var(--stitch-text-secondary); font-size: 0.9rem; margin-top: 4px;">
+        Public Pickup: <strong>{{ commute.public_pickup_name }}</strong>
+      </div>
+    </div>
+
+    <!-- Prominent SOS Emergency Trigger -->
+    <form action="{% url 'safety:sos_trigger' commute.id %}" method="post" onsubmit="return confirm('EMERGENCY ALERT: This will broadcast an immediate SOS to your trusted contacts and organization safety admins. Proceed?')">
+      {% csrf_token %}
+      <input type="hidden" name="lat" value="{{ commute.public_pickup_lat }}">
+      <input type="hidden" name="lng" value="{{ commute.public_pickup_lng }}">
+      <button type="submit" class="stitch-btn stitch-btn-sos">
+        <i class="fa-solid fa-triangle-exclamation"></i> SOS PANIC
+      </button>
+    </form>
+  </div>
+
+  <!-- Map Display -->
+  <div class="stitch-card" style="padding: 12px;">
+    <div id="commuteMap" class="stitch-map-container" style="height: 380px;"></div>
+  </div>
+
+  <!-- Trip Controls & Details -->
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+    <div class="stitch-card">
+      <div class="stitch-card-title"><i class="fa-solid fa-users"></i> Trip Participants</div>
+      <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 12px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px; background: var(--stitch-surface-variant); border-radius: var(--stitch-radius-sm);">
+          <div>
+            <div style="font-weight: 700;">Driver: {{ commute.driver.get_full_name|default:commute.driver.username }}</div>
+            <div style="font-size: 0.8rem; color: var(--stitch-text-secondary);">Verified Member</div>
+          </div>
+          {% if commute.driver.is_verified %}<i class="fa-solid fa-shield-check" style="color: var(--stitch-success);"></i>{% endif %}
+        </div>
+
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px; background: var(--stitch-surface-variant); border-radius: var(--stitch-radius-sm);">
+          <div>
+            <div style="font-weight: 700;">Passenger: {{ commute.passenger.get_full_name|default:commute.passenger.username }}</div>
+            <div style="font-size: 0.8rem; color: var(--stitch-text-secondary);">Verified Member</div>
+          </div>
+          {% if commute.passenger.is_verified %}<i class="fa-solid fa-shield-check" style="color: var(--stitch-success);"></i>{% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Actions -->
+    <div class="stitch-card">
+      <div class="stitch-card-title"><i class="fa-solid fa-sliders"></i> Trip Controls</div>
+      <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 12px;">
+        {% if commute.status == 'scheduled' %}
+          <a href="{% url 'commutes:start' commute.id %}" class="stitch-btn stitch-btn-primary" style="padding: 12px; text-align: center;">
+            <i class="fa-solid fa-play"></i> Start Trip Live Now
+          </a>
+        {% elif commute.status == 'active' %}
+          <a href="{% url 'commutes:complete' commute.id %}" class="stitch-btn stitch-btn-primary" style="background: var(--stitch-success); padding: 12px; text-align: center;">
+            <i class="fa-solid fa-flag-checkered"></i> Complete Commute & Rate Partner
+          </a>
+        {% else %}
+          <div style="font-weight: 600; color: var(--stitch-success); text-align: center; padding: 12px; background: var(--stitch-success-bg); border-radius: var(--stitch-radius-sm);">
+            <i class="fa-solid fa-circle-check"></i> Commute Completed
+          </div>
+          <a href="{% url 'ratings:rate' commute.id %}" class="stitch-btn stitch-btn-secondary" style="text-align: center;">
+            <i class="fa-solid fa-star"></i> Submit / View Ratings
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    const pickupLat = {{ commute.public_pickup_lat|default:"22.6288" }};
+    const pickupLng = {{ commute.public_pickup_lng|default:"75.8053" }};
+    const originLat = {{ commute.route.origin_lat|default:"22.6288" }};
+    const originLng = {{ commute.route.origin_lng|default:"75.8053" }};
+    const destLat = {{ commute.route.dest_lat|default:"22.6288" }};
+    const destLng = {{ commute.route.dest_lng|default:"75.8053" }};
+
+    const map = StitchMaps.createMap('commuteMap', pickupLat, pickupLng, 13);
+
+    // Show all key points
+    StitchMaps.createMarker(map, pickupLat, pickupLng, "Pickup: {{ commute.public_pickup_name }}", "#1a73e8");
+    StitchMaps.createMarker(map, originLat, originLng, "Origin: {{ commute.route.origin_name }}", "#34a853");
+    StitchMaps.createMarker(map, destLat, destLng, "Destination: {{ commute.route.dest_name }}", "#ea4335");
+
+    // Draw real driving route from origin to destination via OSRM
+    StitchMaps.drawRealRoute(map, originLat, originLng, destLat, destLng);
+  });
+</script>
+{% endblock %}

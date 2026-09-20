@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}My Routes - WayTogether{% endblock %}
+
+{% block content %}
+<div class="stitch-card" style="margin-bottom: 24px;">
+  <div class="stitch-card-header">
+    <div>
+      <h2 style="font-size: 1.4rem; font-weight: 700;">My Commute Routes</h2>
+      <p style="color: var(--stitch-text-secondary); font-size: 0.9rem; margin-top: 2px;">
+        Routes are scoped exclusively to <strong>{{ user.active_organization.name }}</strong>.
+      </p>
+    </div>
+    <a href="{% url 'routes:create' %}" class="stitch-btn stitch-btn-primary">
+      <i class="fa-solid fa-plus"></i> Add New Route
+    </a>
+  </div>
+
+  {% if routes %}
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-top: 16px;">
+    {% for r in routes %}
+    <div class="stitch-card" style="background: var(--stitch-surface-variant);">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+        <h3 style="font-size: 1.1rem; font-weight: 700;">{{ r.title }}</h3>
+        <span class="stitch-badge stitch-badge-org">{{ r.get_travel_mode_display }}</span>
+      </div>
+
+      <div style="font-size: 0.9rem; color: var(--stitch-text-secondary); display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px;">
+        <div><i class="fa-solid fa-location-dot" style="color:var(--stitch-success); width:20px;"></i> <strong>Origin:</strong> {{ r.origin_name }}</div>
+        <div><i class="fa-solid fa-flag-checkered" style="color:var(--stitch-danger); width:20px;"></i> <strong>Destination:</strong> {{ r.dest_name }}</div>
+        <div><i class="fa-solid fa-clock" style="color:var(--stitch-primary); width:20px;"></i> <strong>Departure Window:</strong> {{ r.departure_window_start|time:"H:i" }} - {{ r.departure_window_end|time:"H:i" }}</div>
+        <div><i class="fa-solid fa-calendar-days" style="color:var(--stitch-secondary); width:20px;"></i> <strong>Days:</strong> {{ r.recurring_days }}</div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--stitch-border); padding-top: 12px;">
+        <span style="font-size: 0.78rem; color: var(--stitch-text-muted);">Created {{ r.created_at|date:"M d, Y" }}</span>
+        <a href="{% url 'routes:delete' r.id %}" onclick="return confirm('Delete this route?')" class="stitch-btn stitch-btn-secondary" style="padding: 4px 12px; font-size: 0.8rem; color: var(--stitch-danger);">
+          <i class="fa-solid fa-trash"></i> Delete
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div style="text-align: center; padding: 40px; color: var(--stitch-text-secondary);">
+    <p>You haven't defined any regular commute routes yet.</p>
+    <a href="{% url 'routes:create' %}" class="stitch-btn stitch-btn-primary" style="margin-top: 16px;">
+      <i class="fa-solid fa-plus"></i> Create Route Now
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

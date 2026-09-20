@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Schedule Commute - WayTogether{% endblock %}
+
+{% block content %}
+<div style="max-width: 700px; margin: 0 auto;">
+  <div class="stitch-card">
+    <div class="stitch-card-title" style="margin-bottom: 20px;"><i class="fa-solid fa-calendar-check"></i> Schedule Shared Commute Trip</div>
+
+    <form method="post" action="{% url 'commutes:create' connection.id %}">
+      {% csrf_token %}
+
+      <div style="margin-bottom: 16px;">
+        <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 4px;">My Role on this Trip</label>
+        <select name="role" class="stitch-select">
+          <option value="driver">I am Driving (Offering Ride)</option>
+          <option value="passenger">I am Passenger (Riding along)</option>
+        </select>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 4px;">
+          Public Pickup Point (Safe location, e.g. Campus Gate / Bus Stop)
+        </label>
+        <input type="text" name="public_pickup_name" class="stitch-input" value="Medi-Caps Campus Main Gate" required>
+        <div id="pickupMap" class="stitch-map-container" style="height: 250px; margin-bottom: 10px;"></div>
+        <input type="hidden" id="public_pickup_lat" name="public_pickup_lat" value="22.6288">
+        <input type="hidden" id="public_pickup_lng" name="public_pickup_lng" value="75.8053">
+      </div>
+
+      <button type="submit" class="stitch-btn stitch-btn-primary" style="width: 100%; padding: 12px; margin-top: 12px;">
+        Confirm Commute & Set Pickup Point <i class="fa-solid fa-check"></i>
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    const map = StitchMaps.createMap('pickupMap', 22.6288, 75.8053, 14);
+    let marker = StitchMaps.createMarker(map, 22.6288, 75.8053, "Pickup Point", "#1a73e8");
+    setTimeout(function() { map.invalidateSize(); }, 200);
+
+    map.on('click', function(e) {
+      document.getElementById('public_pickup_lat').value = e.latlng.lat.toFixed(6);
+      document.getElementById('public_pickup_lng').value = e.latlng.lng.toFixed(6);
+      if (marker) map.removeLayer(marker);
+      marker = StitchMaps.createMarker(map, e.latlng.lat, e.latlng.lng, "Pickup Point", "#1a73e8");
+    });
+  });
+</script>
+{% endblock %}

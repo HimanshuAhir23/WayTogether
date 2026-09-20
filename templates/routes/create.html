@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% block title %}Create Commute Route - WayTogether{% endblock %}
+
+{% block content %}
+<div style="max-width: 850px; margin: 0 auto;">
+  <div class="stitch-card">
+    <div class="stitch-card-title" style="margin-bottom: 20px;"><i class="fa-solid fa-map-location-dot"></i> Define Regular Commute Route</div>
+
+    <form method="post" action="{% url 'routes:create' %}">
+      {% csrf_token %}
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div>
+          <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 4px;">Route Title</label>
+          <input type="text" name="title" class="stitch-input" value="Morning Campus Commute" required>
+        </div>
+
+        <div>
+          <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 4px;">Travel Mode</label>
+          <select name="travel_mode" class="stitch-select">
+            <option value="passenger">Passenger (Seeking Ride)</option>
+            <option value="driver">Driver (Offering Ride)</option>
+            <option value="either">Either / Flexible</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Location Search Inputs -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 8px;">
+        <div>
+          <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 4px;">
+            <i class="fa-solid fa-location-dot" style="color: #34a853;"></i> Search Origin (Start Point)
+          </label>
+          <input type="text" id="origin_search" class="stitch-input" placeholder="e.g. Bhawarkua Square, Indore" autocomplete="off">
+          <input type="hidden" id="origin_lat" name="origin_lat" value="">
+          <input type="hidden" id="origin_lng" name="origin_lng" value="">
+          <input type="hidden" id="origin_name" name="origin_name" value="">
+        </div>
+
+        <div>
+          <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 4px;">
+            <i class="fa-solid fa-flag-checkered" style="color: #ea4335;"></i> Search Destination (End Point)
+          </label>
+          <input type="text" id="dest_search" class="stitch-input" placeholder="e.g. Medi-Caps University" autocomplete="off">
+          <input type="hidden" id="dest_lat" name="dest_lat" value="">
+          <input type="hidden" id="dest_lng" name="dest_lng" value="">
+          <input type="hidden" id="dest_name" name="dest_name" value="">
+        </div>
+      </div>
+
+      <!-- Map Display -->
+      <div style="margin: 16px 0;">
+        <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 6px;">
+          <i class="fa-solid fa-map"></i> Route Preview (search above or click on map)
+        </label>
+        <div id="routeMap" class="stitch-map-container"></div>
+      </div>
+
+      <!-- Route Info Bar (shows distance & time after route is calculated) -->
+      <div id="routeInfo" style="display: none; padding: 12px 16px; background: var(--stitch-primary-container); border-radius: var(--stitch-radius-sm); margin-bottom: 16px; display: none;">
+        <div style="display: flex; align-items: center; gap: 20px; font-weight: 600; color: var(--stitch-on-primary-container);">
+          <span><i class="fa-solid fa-road"></i> Distance: <span id="routeDistance">—</span> km</span>
+          <span><i class="fa-solid fa-clock"></i> Est. Time: <span id="routeDuration">—</span> min</span>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div>
+          <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 4px;">Departure Window Start</label>
+          <input type="time" name="departure_window_start" class="stitch-input" value="08:00" required>
+        </div>
+
+        <div>
+          <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 4px;">Departure Window End</label>
+          <input type="time" name="departure_window_end" class="stitch-input" value="08:30" required>
+        </div>
+      </div>
+
+      <div style="margin-top: 16px; display: flex; align-items: center; gap: 8px;">
+        <input type="checkbox" name="willing_to_split_costs" id="willing_to_split_costs" style="width: 18px; height: 18px; cursor: pointer;">
+        <label for="willing_to_split_costs" style="font-weight: 600; font-size: 0.9rem; cursor: pointer;">
+          I am willing to split travel expenses (gas, parking, etc.)
+        </label>
+      </div>
+
+      <button type="submit" class="stitch-btn stitch-btn-primary" style="width: 100%; padding: 12px; margin-top: 16px;">
+        <i class="fa-solid fa-check"></i> Save Route & Generate Matches
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    const map = StitchMaps.createMap('routeMap', 22.6578, 75.8390, 12);
+
+    let originMarker = null;
+    let destMarker = null;
+
+    // ── Helper: update the route line on the map ──
+    function updateRoute() {
+      const oLat = parseFloat(document.getElementById('origin_lat').value);
+      const oLng = parseFloat(document.getElementById('origin_lng').value);
+      const dLat = parseFloat(document.getElementById('dest_lat').value);
+      const dLng = parseFloat(document.getElementById('dest_lng').value);
+
+      if (!isNaN(oLat) && !isNaN(oLng) && !isNaN(dLat) && !isNaN(dLng)) {
+        // Use OSRM to get the real driving route
+        StitchMaps.drawRealRoute(map, oLat, oLng, dLat, dLng, function(err, routeData) {
+          const infoBar = document.getElementById('routeInfo');
+          if (!err && routeData) {
+            document.getElementById('routeDistance').textContent = routeData.distanceKm;
+            document.getElementById('routeDuration').textContent = routeData.durationMin;
+            infoBar.style.display = 'block';
+          }
+        });
+      }
+    }
+
+    // ── Attach Nominatim search to Origin input ──
+    StitchMaps.attachSearch(document.getElementById('origin_search'), map, function(result) {
+      document.getElementById('origin_lat').value = result.lat;
+      document.getElementById('origin_lng').value = result.lng;
+      document.getElementById('origin_name').value = result.displayName.split(',')[0];
+
+      if (originMarker) map.removeLayer(originMarker);
+      originMarker = StitchMaps.createMarker(map, result.lat, result.lng, "Origin: " + result.displayName.split(',')[0], "#34a853");
+      map.setView([result.lat, result.lng], 14);
+      updateRoute();
+    });
+
+    // ── Attach Nominatim search to Destination input ──
+    StitchMaps.attachSearch(document.getElementById('dest_search'), map, function(result) {
+      document.getElementById('dest_lat').value = result.lat;
+      document.getElementById('dest_lng').value = result.lng;
+      document.getElementById('dest_name').value = result.displayName.split(',')[0];
+
+      if (destMarker) map.removeLayer(destMarker);
+      destMarker = StitchMaps.createMarker(map, result.lat, result.lng, "Destination: " + result.displayName.split(',')[0], "#ea4335");
+      map.setView([result.lat, result.lng], 14);
+      updateRoute();
+    });
+
+    // ── Also allow clicking on the map (alternates origin/destination) ──
+    let clickCount = 0;
+    map.on('click', function(e) {
+      if (clickCount % 2 === 0) {
+        document.getElementById('origin_lat').value = e.latlng.lat.toFixed(6);
+        document.getElementById('origin_lng').value = e.latlng.lng.toFixed(6);
+        document.getElementById('origin_name').value = 'Custom Pin (' + e.latlng.lat.toFixed(4) + ', ' + e.latlng.lng.toFixed(4) + ')';
+        document.getElementById('origin_search').value = 'Pin: ' + e.latlng.lat.toFixed(4) + ', ' + e.latlng.lng.toFixed(4);
+        if (originMarker) map.removeLayer(originMarker);
+        originMarker = StitchMaps.createMarker(map, e.latlng.lat, e.latlng.lng, "Origin", "#34a853");
+      } else {
+        document.getElementById('dest_lat').value = e.latlng.lat.toFixed(6);
+        document.getElementById('dest_lng').value = e.latlng.lng.toFixed(6);
+        document.getElementById('dest_name').value = 'Custom Pin (' + e.latlng.lat.toFixed(4) + ', ' + e.latlng.lng.toFixed(4) + ')';
+        document.getElementById('dest_search').value = 'Pin: ' + e.latlng.lat.toFixed(4) + ', ' + e.latlng.lng.toFixed(4);
+        if (destMarker) map.removeLayer(destMarker);
+        destMarker = StitchMaps.createMarker(map, e.latlng.lat, e.latlng.lng, "Destination", "#ea4335");
+      }
+      clickCount++;
+      updateRoute();
+    });
+  });
+</script>
+{% endblock %}

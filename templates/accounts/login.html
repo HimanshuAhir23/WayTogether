@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Log In - WayTogether{% endblock %}
+
+{% block content %}
+<div style="max-width: 440px; margin: 40px auto;">
+  <div class="stitch-card">
+    <div style="text-align: center; margin-bottom: 24px;">
+      <div class="stitch-brand-logo" style="width: 48px; height: 48px; font-size: 1.5rem; margin: 0 auto 12px;">
+        <i class="fa-solid fa-network-wired"></i>
+      </div>
+      <h2 style="font-size: 1.5rem; font-weight: 700;">Welcome Back</h2>
+      <p style="color: var(--stitch-text-secondary); font-size: 0.9rem; margin-top: 4px;">Sign in to connect with your organization commuters.</p>
+    </div>
+
+    <form method="post" action="{% url 'accounts:login' %}">
+      {% csrf_token %}
+      <div>
+        <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 6px;">Username or Email</label>
+        <input type="text" name="username" class="stitch-input" placeholder="Enter username or email" required>
+      </div>
+
+      <div>
+        <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 6px;">Password</label>
+        <input type="password" name="password" class="stitch-input" placeholder="Enter password" required>
+        <div style="text-align: right; margin-top: 4px;">
+          <a href="{% url 'accounts:password_reset' %}" style="color: var(--stitch-primary); font-size: 0.8rem; text-decoration: none;">Forgot Password?</a>
+        </div>
+      </div>
+
+      <button type="submit" class="stitch-btn stitch-btn-primary" style="width: 100%; padding: 12px; margin-top: 8px;">
+        Sign In <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </form>
+
+    <div style="text-align: center; margin-top: 20px; font-size: 0.9rem; color: var(--stitch-text-secondary);">
+      Don't have an account? <a href="{% url 'accounts:register' %}" style="color: var(--stitch-primary); font-weight: 600; text-decoration: none;">Sign Up</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

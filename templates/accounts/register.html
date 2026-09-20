@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Create Account - WayTogether{% endblock %}
+
+{% block content %}
+<div style="max-width: 500px; margin: 30px auto;">
+  <div class="stitch-card">
+    <div style="text-align: center; margin-bottom: 24px;">
+      <h2 style="font-size: 1.5rem; font-weight: 700;">Join WayTogether</h2>
+      <p style="color: var(--stitch-text-secondary); font-size: 0.9rem; margin-top: 4px;">Private commute sharing exclusively for verified members.</p>
+    </div>
+
+    <form method="post" action="{% url 'accounts:register' %}">
+      {% csrf_token %}
+      
+      {% for field in form %}
+      <div style="margin-bottom: 12px;">
+        <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 4px;">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<small style="color: var(--stitch-text-muted); font-size: 0.78rem;">{{ field.help_text }}</small>{% endif %}
+        {% for error in field.errors %}
+          <div style="color: var(--stitch-danger); font-size: 0.8rem; margin-top: 2px;">{{ error }}</div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+
+      <button type="submit" class="stitch-btn stitch-btn-primary" style="width: 100%; padding: 12px; margin-top: 12px;">
+        Create Account <i class="fa-solid fa-user-plus"></i>
+      </button>
+    </form>
+
+    <div style="text-align: center; margin-top: 20px; font-size: 0.9rem; color: var(--stitch-text-secondary);">
+      Already a member? <a href="{% url 'accounts:login' %}" style="color: var(--stitch-primary); font-weight: 600; text-decoration: none;">Sign In</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

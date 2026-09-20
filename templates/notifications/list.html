@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Notifications - WayTogether{% endblock %}
+
+{% block content %}
+<div style="max-width: 700px; margin: 0 auto;">
+  <div class="stitch-card">
+    <div class="stitch-card-title" style="margin-bottom: 16px;"><i class="fa-regular fa-bell"></i> System Notifications</div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      {% for n in notifications %}
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px; background: var(--stitch-surface-variant); border-radius: var(--stitch-radius-sm); border-left: 4px solid {% if n.notification_type == 'safety' %}var(--stitch-danger){% elif n.notification_type == 'connection' %}var(--stitch-primary){% else %}var(--stitch-success){% endif %};">
+        <div>
+          <div style="font-size: 0.95rem; font-weight: 600;">{{ n.message }}</div>
+          <div style="font-size: 0.78rem; color: var(--stitch-text-secondary); margin-top: 2px;">{{ n.created_at|date:"M d, H:i" }}</div>
+        </div>
+        {% if n.link_url %}
+        <a href="{% url 'notifications:mark_read' n.id %}" class="stitch-btn stitch-btn-secondary" style="padding: 4px 12px; font-size: 0.8rem;">View →</a>
+        {% endif %}
+      </div>
+      {% empty %}
+      <div style="text-align: center; padding: 30px; color: var(--stitch-text-secondary);">
+        No notifications.
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

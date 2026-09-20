@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+
+# Virtual env
+venv/
+.venv/
+env/
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+
+# Env / secrets
+.env
+
+# Media (keep folder, ignore uploads)
+media/*
+!media/.gitkeep
+!media/profile_photos/.gitkeep
+
+# Static (collected)
+staticfiles/
+
+# Editors
+.vscode/
+.idea/
+
+# Coverage
+.coverage
+htmlcov/

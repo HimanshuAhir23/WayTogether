@@ -1,0 +1,169 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}WayTogether - Private Commute Coordination{% endblock %}</title>
+  
+  <!-- Google Sans / Inter Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome & Leaflet CSS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  
+  <!-- Stitch CSS -->
+  <link rel="stylesheet" href="{% static 'css/stitch.css' %}">
+  
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+  <!-- Top Header Navigation -->
+  <header class="stitch-header">
+    <a href="{% url 'matching:dashboard' %}" class="stitch-brand">
+      <div class="stitch-brand-logo"><i class="fa-solid fa-network-wired"></i></div>
+      <span>WayTogether</span>
+    </a>
+
+    {% if user.is_authenticated %}
+    <!-- Organization Switcher -->
+    <form action="{% url 'accounts:switch_org' %}" method="post" style="display: inline-flex; align-items: center; gap: 8px;">
+      {% csrf_token %}
+      <i class="fa-solid fa-building-user" style="color: var(--stitch-primary);"></i>
+      <select name="organization_id" onchange="this.form.submit()" class="stitch-select" style="margin-bottom:0; padding:6px 12px; font-weight:600;">
+        {% for m in user.memberships.all %}
+          <option value="{{ m.organization.id }}" {% if user.active_organization_id == m.organization.id %}selected{% endif %}>
+            {{ m.organization.name }} ({{ m.organization.code }})
+          </option>
+        {% endfor %}
+      </select>
+    </form>
+    {% endif %}
+
+    <div style="display: flex; align-items: center; gap: 18px;">
+      <!-- Dark/Light Mode Toggle -->
+      <button id="themeToggleBtn" onclick="toggleTheme()" class="stitch-btn stitch-btn-secondary" style="padding: 8px 12px;">
+        <i class="fa-solid fa-moon" id="themeIcon"></i>
+      </button>
+
+      {% if user.is_authenticated %}
+      <!-- Notifications Bell -->
+      <a href="{% url 'notifications:list' %}" style="position: relative; color: var(--stitch-text-primary); font-size: 1.2rem;">
+        <i class="fa-regular fa-bell"></i>
+        {% if unread_notifications_count > 0 %}
+        <span style="position: absolute; top: -6px; right: -8px; background: var(--stitch-danger); color: white; border-radius: 50%; font-size: 0.7rem; font-weight: bold; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center;">
+          {{ unread_notifications_count }}
+        </span>
+        {% endif %}
+      </a>
+
+      <!-- Profile Avatar -->
+      <a href="{% url 'accounts:profile' %}" style="display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--stitch-text-primary); font-weight: 600;">
+        <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--stitch-primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+          {{ user.username|first|upper }}
+        </div>
+        <span>{{ user.first_name|default:user.username }}</span>
+        {% if user.is_verified %}
+        <span class="stitch-badge stitch-badge-verified"><i class="fa-solid fa-shield-check"></i> Verified</span>
+        {% endif %}
+      </a>
+      
+      <a href="{% url 'accounts:logout' %}" class="stitch-btn stitch-btn-secondary" style="padding: 6px 14px; font-size: 0.85rem;">Logout</a>
+      {% else %}
+      <a href="{% url 'accounts:login' %}" class="stitch-btn stitch-btn-secondary">Log In</a>
+      <a href="{% url 'accounts:register' %}" class="stitch-btn stitch-btn-primary">Sign Up</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <div class="stitch-layout">
+    {% if user.is_authenticated %}
+    <!-- Left Navigation Sidebar -->
+    <aside class="stitch-sidebar">
+      <a href="{% url 'matching:dashboard' %}" class="stitch-nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+        <i class="fa-solid fa-chart-line" style="width:20px;"></i> Dashboard
+      </a>
+      <a href="{% url 'matching:matches' %}" class="stitch-nav-item {% if request.resolver_match.url_name == 'matches' %}active{% endif %}">
+        <i class="fa-solid fa-people-arrows" style="width:20px;"></i> Matches
+      </a>
+      <a href="{% url 'routes:list' %}" class="stitch-nav-item {% if request.resolver_match.app_name == 'routes' %}active{% endif %}">
+        <i class="fa-solid fa-route" style="width:20px;"></i> My Routes
+      </a>
+      <a href="{% url 'connections:list' %}" class="stitch-nav-item {% if request.resolver_match.app_name == 'connections' %}active{% endif %}">
+        <i class="fa-solid fa-user-group" style="width:20px;"></i> Connections
+      </a>
+      <a href="{% url 'chat:inbox' %}" class="stitch-nav-item {% if request.resolver_match.app_name == 'chat' %}active{% endif %}">
+        <i class="fa-solid fa-comments" style="width:20px;"></i> Messages
+      </a>
+      <a href="{% url 'commutes:list' %}" class="stitch-nav-item {% if request.resolver_match.app_name == 'commutes' %}active{% endif %}">
+        <i class="fa-solid fa-car-tunnel" style="width:20px;"></i> Active Commutes
+      </a>
+      <a href="{% url 'safety:center' %}" class="stitch-nav-item {% if request.resolver_match.app_name == 'safety' %}active{% endif %}">
+        <i class="fa-solid fa-shield-halved" style="width:20px;"></i> Safety Center
+      </a>
+      <a href="{% url 'communities:feed' %}" class="stitch-nav-item {% if request.resolver_match.app_name == 'communities' %}active{% endif %}">
+        <i class="fa-solid fa-bullhorn" style="width:20px;"></i> Community Feed
+      </a>
+
+      {% if user.is_org_admin %}
+      <div style="margin-top: 18px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--stitch-text-muted); padding-left: 12px;">Admin Queue</div>
+      <a href="{% url 'verification:admin_queue' %}" class="stitch-nav-item {% if request.resolver_match.url_name == 'admin_queue' %}active{% endif %}" style="justify-content: space-between;">
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <i class="fa-solid fa-user-check" style="width:20px;"></i> Verifications
+        </div>
+        {% if admin_queue_count and admin_queue_count > 0 %}
+        <span style="background-color: var(--stitch-warning); color: #fff; font-size: 0.7rem; font-weight: 800; padding: 2px 8px; border-radius: var(--stitch-radius-pill);">{{ admin_queue_count }}</span>
+        {% endif %}
+      </a>
+      {% endif %}
+    </aside>
+    {% endif %}
+
+    <!-- Main Content Area -->
+    <main class="stitch-main">
+      <!-- Flash Messages Toast -->
+      {% if messages %}
+      <div style="margin-bottom: 20px;">
+        {% for message in messages %}
+        <div style="padding: 14px 20px; border-radius: var(--stitch-radius-sm); margin-bottom: 8px; font-weight: 500; display: flex; align-items: center; gap: 10px;
+          {% if message.tags == 'success' %}background: var(--stitch-success-bg); color: var(--stitch-success);
+          {% elif message.tags == 'error' %}background: var(--stitch-danger-bg); color: var(--stitch-danger);
+          {% else %}background: var(--stitch-primary-container); color: var(--stitch-on-primary-container);{% endif %}">
+          <i class="fa-solid {% if message.tags == 'success' %}fa-circle-check{% elif message.tags == 'error' %}fa-triangle-exclamation{% else %}fa-circle-info{% endif %}"></i>
+          {{ message }}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="{% static 'js/stitch_maps.js' %}"></script>
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      document.getElementById('themeIcon').className = next === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+      localStorage.setItem('waytogether-theme', next);
+    }
+    
+    // Restore theme preference
+    const savedTheme = localStorage.getItem('waytogether-theme');
+    if (savedTheme) {
+      document.documentElement.setAttribute('data-theme', savedTheme);
+      document.getElementById('themeIcon').className = savedTheme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+    }
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

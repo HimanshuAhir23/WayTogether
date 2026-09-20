@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% block title %}Messages - WayTogether{% endblock %}
+
+{% block content %}
+<div style="height: calc(100vh - 120px); display: grid; grid-template-columns: 280px 1fr; gap: 20px;">
+
+  <!-- Chat Partner Sidebar -->
+  <div class="stitch-card" style="padding: 16px; overflow-y: auto;">
+    <div class="stitch-card-title" style="margin-bottom: 16px; font-size: 1rem;"><i class="fa-solid fa-comments"></i> Connections Chat</div>
+    <div style="display: flex; flex-direction: column; gap: 6px;">
+      {% for item in chat_partners %}
+      <a href="{% url 'chat:inbox' %}?conn_id={{ item.connection.id }}" class="stitch-nav-item {% if active_conn.id == item.connection.id %}active{% endif %}" style="padding: 10px 12px; border-radius: var(--stitch-radius-sm); justify-content: space-between;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--stitch-primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.85rem;">
+            {{ item.partner.username|first|upper }}
+          </div>
+          <span style="font-weight: 600; font-size: 0.9rem;">{{ item.partner.username }}</span>
+        </div>
+        {% if item.unread_count > 0 %}
+        <span style="background: var(--stitch-danger); color: white; border-radius: 50%; font-size: 0.75rem; padding: 2px 6px; font-weight: bold;">
+          {{ item.unread_count }}
+        </span>
+        {% endif %}
+      </a>
+      {% empty %}
+      <div style="font-size: 0.85rem; color: var(--stitch-text-secondary); text-align: center; padding: 20px;">
+        No active chat connections yet.
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Chat Messages Window -->
+  <div class="stitch-card" style="display: flex; flex-direction: column; padding: 0; overflow: hidden;">
+    {% if active_conn %}
+    <!-- Header -->
+    <div style="padding: 16px 24px; border-bottom: 1px solid var(--stitch-border); background: var(--stitch-surface-variant); display: flex; justify-content: space-between; align-items: center;">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <div style="width: 38px; height: 38px; border-radius: 50%; background: var(--stitch-primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+          {{ active_partner.username|first|upper }}
+        </div>
+        <div>
+          <div style="font-weight: 700;">{{ active_partner.get_full_name|default:active_partner.username }}</div>
+          <div style="font-size: 0.78rem; color: var(--stitch-text-secondary);"><i class="fa-solid fa-lock"></i> End-to-End Org Isolated Chat</div>
+        </div>
+      </div>
+      <a href="{% url 'commutes:create' active_conn.id %}" class="stitch-btn stitch-btn-primary" style="padding: 6px 14px; font-size: 0.82rem;">
+        <i class="fa-solid fa-car"></i> Coordinate Commute
+      </a>
+    </div>
+
+    <!-- Message Feed -->
+    <div id="chatFeed" style="flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column;">
+      {% for msg in messages_list %}
+      <div class="stitch-chat-bubble {% if msg.sender == user %}stitch-chat-me{% else %}stitch-chat-them{% endif %}">
+        <div>{{ msg.content }}</div>
+        <div style="font-size: 0.7rem; opacity: 0.75; text-align: right; margin-top: 4px;">{{ msg.created_at|time:"H:i" }}</div>
+      </div>
+      {% empty %}
+      <div style="text-align: center; color: var(--stitch-text-secondary); margin: auto;">
+        Send a message to agree on a public pickup spot!
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Input Form -->
+    <form id="chatForm" style="padding: 16px 20px; border-top: 1px solid var(--stitch-border); display: flex; gap: 10px;">
+      {% csrf_token %}
+      <input type="text" id="chatInput" class="stitch-input" placeholder="Type a message..." style="margin-bottom: 0;" required>
+      <button type="submit" class="stitch-btn stitch-btn-primary" style="padding: 0 20px;">
+        <i class="fa-solid fa-paper-plane"></i>
+      </button>
+    </form>
+    {% else %}
+    <div style="margin: auto; text-align: center; color: var(--stitch-text-secondary);">
+      <i class="fa-solid fa-comments" style="font-size: 3rem; color: var(--stitch-text-muted); margin-bottom: 12px;"></i>
+      <p style="font-weight: 600;">Select a connection to open chat</p>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if active_conn %}
+<script>
+  const connId = {{ active_conn.id }};
+  const chatFeed = document.getElementById("chatFeed");
+  const chatForm = document.getElementById("chatForm");
+  const chatInput = document.getElementById("chatInput");
+
+  chatFeed.scrollTop = chatFeed.scrollHeight;
+
+  // Send message AJAX
+  chatForm.addEventListener("submit", function(e) {
+    e.preventDefault();
+    const content = chatInput.value.trim();
+    if (!content) return;
+
+    const formData = new FormData();
+    formData.append("content", content);
+
+    fetch(`/chat/send/${connId}/`, {
+      method: "POST",
+      headers: {
+        "X-CSRFToken": document.querySelector("[name=csrfmiddlewaretoken]").value
+      },
+      body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.status === "success") {
+        chatInput.value = "";
+        fetchMessages();
+      }
+    });
+  });
+
+  // Poll for new messages every 3 seconds
+  function fetchMessages() {
+    fetch(`/chat/fetch/${connId}/`)
+      .then(res => res.json())
+      .then(data => {
+        if (data.messages) {
+          chatFeed.innerHTML = data.messages.map(m => `
+            <div class="stitch-chat-bubble ${m.is_me ? 'stitch-chat-me' : 'stitch-chat-them'}">
+              <div>${m.content}</div>
+              <div style="font-size: 0.7rem; opacity: 0.75; text-align: right; margin-top: 4px;">${m.created_at}</div>
+            </div>
+          `).join('');
+          chatFeed.scrollTop = chatFeed.scrollHeight;
+        }
+      });
+  }
+
+  setInterval(fetchMessages, 4000);
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}New Post - WayTogether Community{% endblock %}
+
+{% block content %}
+<div style="max-width: 650px; margin: 0 auto;">
+  <div class="stitch-card">
+    <div class="stitch-card-title" style="margin-bottom: 20px;"><i class="fa-solid fa-bullhorn"></i> Create Community Post</div>
+
+    <form method="post" action="{% url 'communities:create_post' %}">
+      {% csrf_token %}
+
+      <div style="margin-bottom: 14px;">
+        <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 4px;">Category</label>
+        <select name="category" class="stitch-select">
+          <option value="general">General Commute Discussion</option>
+          <option value="tip">Commuter Tips & Parking Advice</option>
+          <option value="request">Carpool Inquiry</option>
+        </select>
+      </div>
+
+      <div style="margin-bottom: 14px;">
+        <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 4px;">Post Title</label>
+        <input type="text" name="title" class="stitch-input" placeholder="e.g. Daily carpool from North Bay to Campus" required>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 4px;">Content</label>
+        <textarea name="content" class="stitch-input" rows="5" placeholder="Share details..." required></textarea>
+      </div>
+
+      <button type="submit" class="stitch-btn stitch-btn-primary" style="width: 100%; padding: 12px;">
+        Publish Post <i class="fa-solid fa-paper-plane"></i>
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

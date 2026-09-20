@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Connections - WayTogether{% endblock %}
+
+{% block content %}
+<div style="display: flex; flex-direction: column; gap: 24px;">
+
+  <!-- Pending Received Requests -->
+  {% if pending_received.exists %}
+  <div class="stitch-card" style="border-left: 6px solid var(--stitch-warning);">
+    <div class="stitch-card-title"><i class="fa-solid fa-clock" style="color: var(--stitch-warning);"></i> Pending Connection Requests Received</div>
+    <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 14px;">
+      {% for req in pending_received %}
+      <div style="display: flex; items-center; justify-content: space-between; padding: 12px; background: var(--stitch-surface-variant); border-radius: var(--stitch-radius-sm);">
+        <div>
+          <div style="font-weight: 700; font-size: 1.05rem;">{{ req.sender.get_full_name|default:req.sender.username }}</div>
+          <p style="font-size: 0.85rem; color: var(--stitch-text-secondary); margin-top: 2px;">"{{ req.note }}"</p>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <a href="{% url 'connections:accept' req.id %}" class="stitch-btn stitch-btn-primary" style="padding: 6px 14px; font-size: 0.85rem;">Accept</a>
+          <a href="{% url 'connections:decline' req.id %}" class="stitch-btn stitch-btn-secondary" style="padding: 6px 14px; font-size: 0.85rem;">Decline</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Accepted Connections Grid -->
+  <div class="stitch-card">
+    <div class="stitch-card-header">
+      <div class="stitch-card-title"><i class="fa-solid fa-user-check"></i> Accepted Commute Connections</div>
+    </div>
+
+    {% if accepted_connections %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+      {% for conn in accepted_connections %}
+        <div class="stitch-card" style="background: var(--stitch-surface-variant);">
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 14px;">
+            <div style="width: 44px; height: 44px; border-radius: 50%; background: var(--stitch-primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700;">
+              {{ conn.partner.username|first|upper }}
+            </div>
+            <div>
+              <div style="font-weight: 700;">{{ conn.partner.get_full_name|default:conn.partner.username }}</div>
+              <div style="font-size: 0.8rem; color: var(--stitch-text-secondary);">Trust Score: ★ {{ conn.partner.average_rating|default:"5.0" }}</div>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 8px; border-top: 1px solid var(--stitch-border); padding-top: 12px;">
+            <a href="{% url 'chat:inbox' %}?conn_id={{ conn.id }}" class="stitch-btn stitch-btn-primary" style="flex: 1; padding: 8px; font-size: 0.85rem;">
+              <i class="fa-solid fa-comment"></i> Private Chat
+            </a>
+            <a href="{% url 'commutes:create' conn.id %}" class="stitch-btn stitch-btn-secondary" style="flex: 1; padding: 8px; font-size: 0.85rem;">
+              <i class="fa-solid fa-car"></i> Plan Trip
+            </a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 30px; color: var(--stitch-text-secondary);">
+      No accepted connections yet. Discover matches and send connection requests to start communicating!
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

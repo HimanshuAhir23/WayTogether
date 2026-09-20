@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Organizations Directory - WayTogether{% endblock %}
+
+{% block content %}
+<div class="stitch-card">
+  <div class="stitch-card-header">
+    <div>
+      <h2 style="font-size: 1.4rem; font-weight: 700;">Participating Organizations Directory</h2>
+      <p style="color: var(--stitch-text-secondary); font-size: 0.9rem; margin-top: 2px;">
+        Private commute coordination networks active on WayTogether.
+      </p>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 16px;">
+    {% for org in organizations %}
+    <div class="stitch-card" style="background: var(--stitch-surface-variant);">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+        <h3 style="font-size: 1.15rem; font-weight: 700;">{{ org.name }}</h3>
+        <span class="stitch-badge stitch-badge-org">{{ org.code }}</span>
+      </div>
+      
+      <p style="font-size: 0.85rem; color: var(--stitch-text-secondary); margin-bottom: 14px;">
+        <i class="fa-solid fa-location-dot"></i> {{ org.location_name }}
+      </p>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--stitch-border); padding-top: 10px;">
+        {% if org.id in joined_org_ids %}
+          <span class="stitch-badge stitch-badge-verified"><i class="fa-solid fa-check"></i> Member</span>
+        {% else %}
+          <span style="font-size: 0.8rem; color: var(--stitch-text-muted);">Domain Approval Required</span>
+        {% endif %}
+        <a href="{% url 'organizations:detail' org.slug %}" class="stitch-btn stitch-btn-secondary" style="padding: 4px 12px; font-size: 0.8rem;">View Network →</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

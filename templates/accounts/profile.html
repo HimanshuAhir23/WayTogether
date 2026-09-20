@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}My Profile - WayTogether{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto; display: grid; grid-template-columns: 300px 1fr; gap: 24px;">
+  <!-- Profile Sidebar Card -->
+  <div class="stitch-card" style="text-align: center;">
+    <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--stitch-primary); color: white; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; font-weight: 700; margin: 0 auto 16px;">
+      {{ user_profile.username|first|upper }}
+    </div>
+    <h3 style="font-size: 1.25rem; font-weight: 700;">{{ user_profile.get_full_name|default:user_profile.username }}</h3>
+    <p style="color: var(--stitch-text-secondary); font-size: 0.9rem;">@{{ user_profile.username }}</p>
+
+    <div style="margin: 16px 0;">
+      {% if user_profile.is_verified %}
+      <span class="stitch-badge stitch-badge-verified"><i class="fa-solid fa-check-double"></i> Organization Identity Verified</span>
+      {% else %}
+      <span class="stitch-badge stitch-badge-pending"><i class="fa-solid fa-clock"></i> Verification Pending</span>
+      {% endif %}
+    </div>
+
+    <div style="border-top: 1px solid var(--stitch-border); padding-top: 16px; margin-top: 16px;">
+      <div style="font-size: 1.6rem; font-weight: 800; color: var(--stitch-warning);"><i class="fa-solid fa-star"></i> {{ user_profile.average_rating }}</div>
+      <div style="font-size: 0.8rem; color: var(--stitch-text-secondary);">Member Trust Score</div>
+    </div>
+
+    <a href="{% url 'accounts:profile_edit' %}" class="stitch-btn stitch-btn-secondary" style="width: 100%; margin-top: 20px;">
+      <i class="fa-solid fa-pen"></i> Edit Profile
+    </a>
+  </div>
+
+  <!-- Profile Details -->
+  <div style="display: flex; flex-direction: column; gap: 20px;">
+    <!-- Org Membership -->
+    <div class="stitch-card">
+      <div class="stitch-card-title"><i class="fa-solid fa-building"></i> Organization & Memberships</div>
+      <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 10px;">
+        {% for m in memberships %}
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px; background: var(--stitch-surface-variant); border-radius: var(--stitch-radius-sm);">
+          <div>
+            <div style="font-weight: 700;">{{ m.organization.name }}</div>
+            <div style="font-size: 0.8rem; color: var(--stitch-text-secondary);">Joined {{ m.joined_at|date:"M Y" }} • {{ m.get_role_display }}</div>
+          </div>
+          {% if user_profile.active_organization_id == m.organization.id %}
+          <span class="stitch-badge stitch-badge-org">Active Context</span>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Contact & Safety Info -->
+    <div class="stitch-card">
+      <div class="stitch-card-title"><i class="fa-solid fa-shield-heart"></i> Safety & Emergency Contact</div>
+      <div style="margin-top: 12px; font-size: 0.95rem; display: flex; flex-direction: column; gap: 8px;">
+        <div><strong>Email:</strong> {{ user_profile.email }}</div>
+        <div><strong>Phone:</strong> {{ user_profile.phone_number|default:"Not provided" }}</div>
+        <div><strong>Emergency Contact:</strong> {{ user_profile.emergency_contact_name|default:"Not configured" }} ({{ user_profile.emergency_contact_phone|default:"N/A" }})</div>
+      </div>
+    </div>
+
+    <!-- Bio -->
+    <div class="stitch-card">
+      <div class="stitch-card-title"><i class="fa-solid fa-quote-left"></i> About Me</div>
+      <p style="margin-top: 8px; color: var(--stitch-text-secondary); font-size: 0.95rem;">
+        {{ user_profile.bio|default:"No bio provided yet." }}
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

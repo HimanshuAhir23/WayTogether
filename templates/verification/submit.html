@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Submit Verification - WayTogether{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+  <div class="stitch-card">
+    <div class="stitch-card-title" style="margin-bottom: 16px;"><i class="fa-solid fa-shield-check"></i> Request Identity Verification</div>
+    <p style="font-size: 0.9rem; color: var(--stitch-text-secondary); margin-bottom: 20px;">
+      Privacy Guarantee: Raw government identity numbers or personal documents are <strong>never stored</strong> on our servers. Verification generates a safe reference badge.
+    </p>
+
+    <form method="post" action="{% url 'verification:submit' %}">
+      {% csrf_token %}
+
+      <div style="margin-bottom: 14px;">
+        <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 4px;">Verification Type</label>
+        <select name="verification_type" class="stitch-select">
+          <option value="email">Institutional Domain Email</option>
+          <option value="document">Student / Employee ID Reference</option>
+        </select>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 4px;">Document Reference Code / Email</label>
+        <input type="text" name="document_reference" class="stitch-input" placeholder="e.g. STU-99482-REF" required>
+      </div>
+
+      <button type="submit" class="stitch-btn stitch-btn-primary" style="width: 100%; padding: 12px;">
+        Submit Verification Request <i class="fa-solid fa-paper-plane"></i>
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

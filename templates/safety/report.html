@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Report Member - WayTogether{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+  <div class="stitch-card">
+    <div class="stitch-card-title" style="margin-bottom: 16px;"><i class="fa-solid fa-flag" style="color: var(--stitch-danger);"></i> Report Member to Organization Admin</div>
+    
+    <p style="font-size: 0.9rem; color: var(--stitch-text-secondary); margin-bottom: 20px;">
+      Reporting <strong>{{ reported_user.username }}</strong>. Reports are confidentially reviewed by your organization admin.
+    </p>
+
+    <form method="post" action="{% url 'safety:submit_report' reported_user.id %}">
+      {% csrf_token %}
+      
+      <div style="margin-bottom: 14px;">
+        <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 4px;">Reason for Report</label>
+        <select name="reason" class="stitch-select">
+          <option value="Unsafe Driving / Behavior">Unsafe Driving / Behavior</option>
+          <option value="No-Show / Unreliable">No-Show / Unreliable</option>
+          <option value="Inappropriate Messaging">Inappropriate Messaging</option>
+          <option value="Policy Violation">Policy Violation</option>
+        </select>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 4px;">Detailed Description</label>
+        <textarea name="description" class="stitch-input" rows="4" placeholder="Please describe what happened..." required></textarea>
+      </div>
+
+      <button type="submit" class="stitch-btn stitch-btn-danger" style="width: 100%; padding: 10px;">
+        Submit Incident Report
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

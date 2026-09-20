@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Rate Commute Partner - WayTogether{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+  <div class="stitch-card">
+    <div style="text-align: center; margin-bottom: 24px;">
+      <div style="font-size: 2rem; color: var(--stitch-warning); margin-bottom: 8px;"><i class="fa-solid fa-star"></i></div>
+      <h2 style="font-size: 1.4rem; font-weight: 700;">Rate Trip with {{ rated_user.get_full_name|default:rated_user.username }}</h2>
+      <p style="color: var(--stitch-text-secondary); font-size: 0.9rem; margin-top: 2px;">
+        Two-factor rating: Punctuality/Reliability & Respectful Behavior.
+      </p>
+    </div>
+
+    <form method="post" action="{% url 'ratings:rate' commute.id %}">
+      {% csrf_token %}
+
+      <div style="margin-bottom: 20px;">
+        <label style="font-weight: 700; font-size: 0.9rem; display: block; margin-bottom: 6px;">1. Reliability & Punctuality Score (1 to 5 Stars)</label>
+        <select name="reliability_score" class="stitch-select" style="font-weight: 600;">
+          <option value="5">★★★★★ (5/5) - Excellent & On Time</option>
+          <option value="4">★★★★☆ (4/5) - Good & Slightly Late</option>
+          <option value="3">★★★☆☆ (3/5) - Average</option>
+          <option value="2">★★☆☆☆ (2/5) - Poor Punctuality</option>
+          <option value="1">★☆☆☆☆ (1/5) - Unreliable / Major Delay</option>
+        </select>
+      </div>
+
+      <div style="margin-bottom: 20px;">
+        <label style="font-weight: 700; font-size: 0.9rem; display: block; margin-bottom: 6px;">2. Behavior & Communication Score (1 to 5 Stars)</label>
+        <select name="behavior_score" class="stitch-select" style="font-weight: 600;">
+          <option value="5">★★★★★ (5/5) - Extremely Respectful & Friendly</option>
+          <option value="4">★★★★☆ (4/5) - Pleasant Trip</option>
+          <option value="3">★★★☆☆ (3/5) - Acceptable</option>
+          <option value="2">★★☆☆☆ (2/5) - Unfriendly</option>
+          <option value="1">★☆☆☆☆ (1/5) - Inappropriate Conduct</option>
+        </select>
+      </div>
+
+      <div style="margin-bottom: 20px;">
+        <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 4px;">Optional Feedback / Review</label>
+        <textarea name="feedback" class="stitch-input" rows="3" placeholder="Share your experience..."></textarea>
+      </div>
+
+      <button type="submit" class="stitch-btn stitch-btn-primary" style="width: 100%; padding: 12px;">
+        Submit Trust Rating <i class="fa-solid fa-check"></i>
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

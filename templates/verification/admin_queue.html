@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Org Admin Verification Queue - WayTogether{% endblock %}
+
+{% block content %}
+<div class="stitch-card">
+  <div class="stitch-card-header">
+    <div>
+      <h2 style="font-size: 1.4rem; font-weight: 700;">Organization Admin Verification Queue</h2>
+      <p style="color: var(--stitch-text-secondary); font-size: 0.9rem; margin-top: 2px;">
+        Review pending identity verification requests for <strong>{{ user.active_organization.name }}</strong>.
+      </p>
+    </div>
+  </div>
+
+  {% if pending_list %}
+  <div style="display: flex; flex-direction: column; gap: 16px; margin-top: 16px;">
+    {% for req in pending_list %}
+    <div style="display: flex; align-items: center; justify-content: space-between; padding: 16px; background: var(--stitch-surface-variant); border-radius: var(--stitch-radius-sm);">
+      <div>
+        <div style="font-weight: 700; font-size: 1.05rem;">Member: {{ req.user.get_full_name|default:req.user.username }} ({{ req.user.email }})</div>
+        <div style="font-size: 0.85rem; color: var(--stitch-text-secondary); margin-top: 2px;">
+          Type: {{ req.get_verification_type_display }} • Ref Code: <code>{{ req.document_reference }}</code>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 10px;">
+        <a href="{% url 'verification:admin_approve' req.id %}" class="stitch-btn stitch-btn-primary" style="padding: 8px 16px; font-size: 0.85rem; background: var(--stitch-success);">
+          <i class="fa-solid fa-check"></i> Approve & Verify
+        </a>
+        <form action="{% url 'verification:admin_reject' req.id %}" method="post" style="display: inline;">
+          {% csrf_token %}
+          <input type="hidden" name="reason" value="Invalid reference code">
+          <button type="submit" class="stitch-btn stitch-btn-secondary" style="padding: 8px 16px; font-size: 0.85rem; color: var(--stitch-danger); background: transparent; border: 1px solid var(--stitch-danger);">
+            <i class="fa-solid fa-xmark"></i> Reject
+          </button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div style="text-align: center; padding: 40px; color: var(--stitch-text-secondary);">
+    <i class="fa-solid fa-circle-check" style="font-size: 2.5rem; color: var(--stitch-success); margin-bottom: 12px;"></i>
+    <p style="font-weight: 600;">Verification Queue Clean</p>
+    <p style="font-size: 0.85rem;">No pending member verification requests for {{ user.active_organization.name }}.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

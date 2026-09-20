@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Community Feed - WayTogether{% endblock %}
+
+{% block content %}
+<div class="stitch-card" style="margin-bottom: 24px;">
+  <div class="stitch-card-header">
+    <div>
+      <h2 style="font-size: 1.4rem; font-weight: 700;">Organization Commuter Bulletin Board</h2>
+      <p style="color: var(--stitch-text-secondary); font-size: 0.9rem; margin-top: 2px;">
+        Scoped exclusively for members of <strong>{{ user.active_organization.name }}</strong>.
+      </p>
+    </div>
+    <a href="{% url 'communities:create_post' %}" class="stitch-btn stitch-btn-primary">
+      <i class="fa-solid fa-pen-to-square"></i> New Post
+    </a>
+  </div>
+
+  {% if posts %}
+  <div style="display: flex; flex-direction: column; gap: 16px; margin-top: 16px;">
+    {% for post in posts %}
+    <div class="stitch-card" style="background: var(--stitch-surface-variant);">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+        <span class="stitch-badge stitch-badge-org">{{ post.get_category_display }}</span>
+        <span style="font-size: 0.78rem; color: var(--stitch-text-muted);">{{ post.created_at|date:"M d, H:i" }}</span>
+      </div>
+
+      <h3 style="font-size: 1.15rem; font-weight: 700;">
+        <a href="{% url 'communities:detail' post.id %}" style="color: var(--stitch-text-primary); text-decoration: none;">{{ post.title }}</a>
+      </h3>
+      <p style="color: var(--stitch-text-secondary); font-size: 0.9rem; margin-top: 6px; line-height: 1.4;">
+        {{ post.content|truncatewords:30 }}
+      </p>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--stitch-border); padding-top: 10px; margin-top: 12px; font-size: 0.82rem; color: var(--stitch-text-secondary);">
+        <span>By <strong>{{ post.author.username }}</strong></span>
+        <a href="{% url 'communities:detail' post.id %}" style="color: var(--stitch-primary); text-decoration: none; font-weight: 600;">
+          <i class="fa-regular fa-comment"></i> {{ post.comments.count }} Comments →
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div style="text-align: center; padding: 40px; color: var(--stitch-text-secondary);">
+    No community posts yet. Be the first to share a commuter tip or carpool inquiry!
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

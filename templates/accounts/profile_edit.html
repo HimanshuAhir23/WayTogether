@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Edit Profile - WayTogether{% endblock %}
+
+{% block content %}
+<div style="max-width: 650px; margin: 0 auto;">
+  <div class="stitch-card">
+    <div class="stitch-card-title" style="margin-bottom: 20px;"><i class="fa-solid fa-user-pen"></i> Update Profile Information</div>
+
+    <form method="post" action="{% url 'accounts:profile_edit' %}">
+      {% csrf_token %}
+      {% for field in form %}
+      <div style="margin-bottom: 14px;">
+        <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 4px;">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}
+          <div style="color: var(--stitch-danger); font-size: 0.8rem;">{{ error }}</div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+
+      <div style="display: flex; gap: 12px; margin-top: 20px;">
+        <button type="submit" class="stitch-btn stitch-btn-primary">Save Changes</button>
+        <a href="{% url 'accounts:profile' %}" class="stitch-btn stitch-btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}{{ post.title }} - WayTogether Feed{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px;">
+
+  <div class="stitch-card">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+      <span class="stitch-badge stitch-badge-org">{{ post.get_category_display }}</span>
+      <span style="font-size: 0.8rem; color: var(--stitch-text-muted);">{{ post.created_at|date:"M d, Y H:i" }}</span>
+    </div>
+
+    <h2 style="font-size: 1.4rem; font-weight: 700; margin-bottom: 8px;">{{ post.title }}</h2>
+    <div style="font-size: 0.85rem; color: var(--stitch-text-secondary); margin-bottom: 16px;">
+      Posted by <strong>{{ post.author.username }}</strong>
+    </div>
+
+    <p style="font-size: 1rem; line-height: 1.6; color: var(--stitch-text-primary); border-top: 1px solid var(--stitch-border); padding-top: 16px;">
+      {{ post.content }}
+    </p>
+  </div>
+
+  <!-- Comments Section -->
+  <div class="stitch-card">
+    <div class="stitch-card-title" style="margin-bottom: 16px;"><i class="fa-solid fa-comments"></i> Comments ({{ post.comments.count }})</div>
+
+    <form method="post" action="{% url 'communities:detail' post.id %}" style="margin-bottom: 20px;">
+      {% csrf_token %}
+      <textarea name="comment" class="stitch-input" rows="2" placeholder="Write a comment..." required style="margin-bottom: 8px;"></textarea>
+      <button type="submit" class="stitch-btn stitch-btn-primary" style="padding: 6px 16px; font-size: 0.85rem;">Post Comment</button>
+    </form>
+
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      {% for c in post.comments.all %}
+      <div style="padding: 10px 14px; background: var(--stitch-surface-variant); border-radius: var(--stitch-radius-sm);">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+          <strong style="font-size: 0.85rem;">{{ c.author.username }}</strong>
+          <span style="font-size: 0.75rem; color: var(--stitch-text-muted);">{{ c.created_at|date:"H:i" }}</span>
+        </div>
+        <p style="font-size: 0.9rem;">{{ c.content }}</p>
+      </div>
+      {% empty %}
+      <div style="font-size: 0.85rem; color: var(--stitch-text-secondary); text-align: center; padding: 12px;">
+        No comments yet.
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}
