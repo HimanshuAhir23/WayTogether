@@ -1,0 +1,53 @@
+name: Route matching
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scoring:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check organization isolation and route weights
+        shell: python
+        run: |
+          import sys
+          import unittest
+          from datetime import time
+          from types import SimpleNamespace
+
+          sys.path.insert(0, '.')
+          from matching.services import compute_route_match
+
+          def route(**overrides):
+              fields = dict(organization_id=1, origin_lat=22.72, origin_lng=75.86,
+                            dest_lat=22.68, dest_lng=75.88,
+                            departure_window_start=time(8), departure_window_end=time(9))
+              return SimpleNamespace(**{**fields, **overrides})
+
+          class MatchingTests(unittest.TestCase):
+              def test_different_organizations_never_match(self):
+                  self.assertIsNone(compute_route_match(route(), route(organization_id=2)))
+
+              def test_component_weights_in_both_directions(self):
+                  for label, other, expected in [
+                      ('identical', route(), 100),
+                      ('distant destination', route(dest_lat=23.68), 60),
+                      ('distant origin', route(origin_lat=23.72), 65),
+                      ('adjacent windows', route(departure_window_start=time(9),
+                                                 departure_window_end=time(10)), 75),
+                      ('half overlap', route(departure_window_start=time(8, 30),
+                                             departure_window_end=time(9, 30)), 87.5),
+                  ]:
+                      with self.subTest(case=label):
+                          self.assertEqual(compute_route_match(route(), other)['total_score'], expected)
+                          self.assertEqual(compute_route_match(other, route())['total_score'], expected)
+
+          unittest.main(verbosity=2)
