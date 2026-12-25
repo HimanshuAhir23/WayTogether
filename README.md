@@ -1,8 +1,8 @@
 # WayTogether
 
-WayTogether helps verified members of the same organization find commute partners. The Django API scores each match by destination (40%), route overlap (35%) and travel time (25%). Both people must accept before either can send a message.
+WayTogether helps verified members of the same organization find commute partners. The Django matching service scores each match by destination (40%), origin proximity (35%) and travel time (25%). Both people must accept before either can send a message.
 
-[Matching logic](matching/) · [Access controls](core/) · [Chat](chat/) · [Tests](tests/) · [Local setup](#installation)
+[Matching logic](matching/services.py) · [Access controls](core/permissions.py) · [Chat](chat/views.py) · [Verification](verification/views.py) · [Local setup](#installation)
 
 ## Problem
 
@@ -35,7 +35,7 @@ mutually agreed.
 - Organization-based signup and membership verification
 - Mock/demo identity-verification flow (no raw government-ID storage)
 - Regular commute routes with Leaflet/OpenStreetMap-based location picking
-- Deterministic route-matching engine (destination 40% / route overlap 35% /
+- Deterministic route-matching engine (destination 40% / origin proximity 35% /
   time 25%)
 - Mutual-consent connection requests before any private communication
 - Private chat, restricted to accepted connections
@@ -130,8 +130,20 @@ python manage.py runserver
 pytest
 ```
 
-See `docs/TESTING.md` for coverage expectations and what the security test
-suite (`tests/`) covers.
+The scoring function can also be checked independently of the web server. From the repository root, run this example with Python. Identical routes score 100, and routes from different organizations cannot match.
+
+```python
+from datetime import time
+from types import SimpleNamespace
+from matching.services import compute_route_match
+
+route = dict(origin_lat=22.72, origin_lng=75.86, dest_lat=22.68, dest_lng=75.88,
+             departure_window_start=time(8), departure_window_end=time(9))
+a = SimpleNamespace(organization_id=1, **route)
+b = SimpleNamespace(organization_id=2, **route)
+assert compute_route_match(a, a)["total_score"] == 100
+assert compute_route_match(a, b) is None
+```
 
 ## What to check locally
 
