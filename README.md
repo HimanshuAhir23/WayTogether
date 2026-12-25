@@ -1,6 +1,8 @@
 # WayTogether
 
-> "We don't provide the ride — we connect verified members of the same organization who are already going the same way."
+WayTogether helps verified members of the same organization find commute partners. The Django API scores each match by destination (40%), route overlap (35%) and travel time (25%). Both people must accept before either can send a message.
+
+[Matching logic](matching/) · [Access controls](core/) · [Chat](chat/) · [Tests](tests/) · [Local setup](#installation)
 
 ## Problem
 
@@ -84,7 +86,7 @@ app, `templates/`, `static/`, `media/`, `tests/`, `scripts/`, `docs/`,
 ## Installation
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/HimanshuAhir23/WayTogether.git
 cd WayTogether
 python3 -m venv venv
 source venv/bin/activate        # Windows: venv\Scripts\activate
@@ -131,10 +133,11 @@ pytest
 See `docs/TESTING.md` for coverage expectations and what the security test
 suite (`tests/`) covers.
 
-## Screenshots
+## What to check locally
 
-_Add dashboard, matches, chat, and safety-center screenshots here once the UI
-is built._
+1. Use two verified test accounts in the same organization and create routes with a shared destination. Compare the match order after changing one departure time.
+2. Send a connection request. Check that chat is blocked while the request is pending and available after acceptance.
+3. Use an account in another organization and verify that the original pair is excluded from its matches.
 
 ## Future Scope
 
