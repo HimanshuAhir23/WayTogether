@@ -1,5 +1,7 @@
 # WayTogether
 
+[![Route matching tests](https://github.com/HimanshuAhir23/WayTogether/actions/workflows/route-matching.yml/badge.svg?branch=main)](https://github.com/HimanshuAhir23/WayTogether/actions/workflows/route-matching.yml)
+
 WayTogether helps verified members of the same organization find commute partners. The Django matching service scores each match by destination proximity (40%), starting point proximity (35%) and departure window overlap (25%). Both people must accept before either can send a message.
 
 [Matching logic](matching/services.py) · [Access controls](core/permissions.py) · [Chat](chat/views.py) · [Verification](verification/views.py) · [Local setup](#installation)
